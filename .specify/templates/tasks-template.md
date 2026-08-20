@@ -157,6 +157,10 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
+- [ ] TXXX Update CLAUDE.md with the design decisions and new conventions from this feature:
+  one line per decision, under the section it belongs to, referencing the spec (e.g.
+  "[003] ..."). Only cross-cutting information relevant to the whole project that future
+  features can build on — no filler entries, no ephemeral implementation detail of this spec
 
 ---
 

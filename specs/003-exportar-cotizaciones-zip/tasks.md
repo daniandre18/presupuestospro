@@ -162,6 +162,11 @@ robusto ante nombres difíciles y volúmenes grandes.
 - [X] T016 Ejecutar `npm test` y confirmar que las pruebas de `calculos`, `numeracion`, `estado` y
   `exportar` siguen en verde
 - [X] T017 [P] Actualizar `README.md` para mencionar el botón "Exportar todo (.zip)"
+- [X] T018 Actualizar `CLAUDE.md` con las decisiones de diseño y convenciones nuevas de esta
+  feature: una línea por decisión, bajo la sección que corresponda, referenciando la spec
+  ("[003] ..."). Solo información transversal y relevante para el proyecto que puedan aprovechar
+  futuras features — sin líneas de relleno ni detalle de implementación efímero de esta spec
+  (añadida tras el cierre de la spec 003, ver tasks-template.md)
 
 ---
 
