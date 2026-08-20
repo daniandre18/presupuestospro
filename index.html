@@ -8,6 +8,8 @@
   <!-- Generación del PDF: jsPDF + AutoTable por CDN (research.md, decisión 3) -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js" defer></script>
+  <!-- Exportar todo en .zip: JSZip por CDN (spec 003, research.md decisión 1) -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
 </head>
 <body>
 
@@ -48,6 +50,10 @@
         <button type="button" id="btn-nueva-cotizacion" class="boton boton--principal">
           Nueva cotización
         </button>
+        <button type="button" id="btn-exportar-todo" class="boton">
+          Exportar todo (.zip)
+        </button>
+        <p id="exportando-aviso" class="texto-apagado" hidden>Exportando…</p>
         <p id="cot-filtro-activo" class="filtro-activo" hidden>
           <span id="cot-filtro-activo-texto"></span>
           <button type="button" id="btn-limpiar-filtro" class="boton boton--enlace">Ver todas</button>

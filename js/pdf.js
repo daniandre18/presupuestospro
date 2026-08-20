@@ -19,10 +19,33 @@ const COLOR_FONDO_SUAVE = [245, 245, 245]; // --color-fondo-suave #f5f5f5
 const COLOR_BORDE = [214, 214, 214]; // --color-borde #d6d6d6
 
 /**
+ * construirDocumentoPdf(cotizacion, perfil) → objeto jsPDF ya dibujado, sin guardar.
+ * La misma función que usa tanto la descarga individual (generarPdf) como la
+ * exportación en .zip (spec 003, js/exportar.js), para que un PDF nunca pueda
+ * divergir del otro (spec 003, research.md decisión #2).
+ * Recalcula los totales para que el documento refleje siempre el estado más
+ * reciente, conservando el número de cotización (FR-010, spec 001).
+ */
+export function construirDocumentoPdf(cotizacion, perfil = null) {
+  const constructor = window.jspdf?.jsPDF;
+  if (!constructor) return null;
+
+  const totales = calcularTotales(cotizacion);
+  const doc = new constructor({ unit: 'mm', format: 'a4' });
+  const anchoPagina = doc.internal.pageSize.getWidth();
+  const derecha = anchoPagina - MARGEN;
+
+  let y = dibujarEncabezado(doc, cotizacion, perfil, derecha);
+  y = dibujarCliente(doc, cotizacion, y);
+  y = dibujarLineas(doc, cotizacion, y);
+  dibujarTotales(doc, cotizacion, totales, y, derecha);
+
+  return doc;
+}
+
+/**
  * generarPdf(cotizacion, perfil) → descarga "Cotizacion-AAAA-NNN.pdf".
  * Sin líneas no se genera nada y se avisa en pantalla (FR-011).
- * Los totales se recalculan aquí mismo para que el documento refleje siempre
- * el estado más reciente, conservando el número de cotización (FR-010).
  */
 export function generarPdf(cotizacion, perfil = null) {
   if (!cotizacion) {
@@ -35,21 +58,11 @@ export function generarPdf(cotizacion, perfil = null) {
     return false;
   }
 
-  const constructor = window.jspdf?.jsPDF;
-  if (!constructor) {
+  const doc = construirDocumentoPdf(cotizacion, perfil);
+  if (!doc) {
     mostrarAviso('No se pudo cargar el generador de PDF. Revisa tu conexión e inténtalo de nuevo.');
     return false;
   }
-
-  const totales = calcularTotales(cotizacion);
-  const doc = new constructor({ unit: 'mm', format: 'a4' });
-  const anchoPagina = doc.internal.pageSize.getWidth();
-  const derecha = anchoPagina - MARGEN;
-
-  let y = dibujarEncabezado(doc, cotizacion, perfil, derecha);
-  y = dibujarCliente(doc, cotizacion, y);
-  y = dibujarLineas(doc, cotizacion, y);
-  dibujarTotales(doc, cotizacion, totales, y, derecha);
 
   doc.save(`Cotizacion-${cotizacion.numero}.pdf`);
   return true;

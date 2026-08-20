@@ -18,6 +18,7 @@ import { siguienteNumero } from '../numeracion.js';
 import { generarPdf } from '../pdf.js';
 import { mostrarAviso, avisarSiFalloGuardado } from '../app.js';
 import { estadoGuardado, estadoVisible, filtrarPorEstado } from '../estado.js';
+import { exportarTodo } from '../exportar.js';
 
 const DIAS_VALIDEZ = 30; // FR-009
 
@@ -516,6 +517,7 @@ export function iniciar() {
     listado: document.getElementById('cot-listado'),
     lista: document.getElementById('lista-cotizaciones'),
     listadoVacio: document.getElementById('cot-listado-vacio'),
+    exportandoAviso: document.getElementById('exportando-aviso'),
     filtroActivo: document.getElementById('cot-filtro-activo'),
     filtroActivoTexto: document.getElementById('cot-filtro-activo-texto'),
     editor: document.getElementById('cot-editor'),
@@ -548,6 +550,12 @@ export function iniciar() {
   };
 
   document.getElementById('btn-nueva-cotizacion').addEventListener('click', nuevaCotizacion);
+  document.getElementById('btn-exportar-todo').addEventListener('click', () => {
+    exportarTodo({
+      alEmpezar: () => { el.exportandoAviso.hidden = false; },
+      alTerminar: () => { el.exportandoAviso.hidden = true; }
+    });
+  });
   document.getElementById('btn-volver-listado').addEventListener('click', mostrarListado);
   document.getElementById('btn-limpiar-filtro').addEventListener('click', () => {
     filtroEstado = null;

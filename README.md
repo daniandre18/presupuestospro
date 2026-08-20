@@ -12,11 +12,18 @@ Cotizaciones, Clientes, Catálogo y Perfil. Una navegación común, visible en
 las cinco pantallas, permite moverse entre secciones sin usar el botón atrás
 del navegador y sin perder los datos que se estuvieran escribiendo.
 
+Desde Cotizaciones, el botón **"Exportar todo (.zip)"** descarga en un solo archivo comprimido
+un PDF por cada cotización (idéntico al que se descarga de forma individual) más un archivo de
+datos con el perfil, los catálogos y todas las cotizaciones — una copia de seguridad completa,
+porque los datos solo viven en el navegador del independiente.
+
 Ver la especificación completa en
 [specs/001-cotizaciones-pdf-colombia/spec.md](specs/001-cotizaciones-pdf-colombia/spec.md)
-(cotizaciones y cálculos) y
+(cotizaciones y cálculos),
 [specs/002-index-rediseno-visual/spec.md](specs/002-index-rediseno-visual/spec.md)
-(Inicio, navegación común y rediseño visual).
+(Inicio, navegación común y rediseño visual) y
+[specs/003-exportar-cotizaciones-zip/spec.md](specs/003-exportar-cotizaciones-zip/spec.md)
+(exportar todo en un .zip).
 
 ## Requisitos
 
@@ -47,12 +54,15 @@ npm test
 ```
 
 Cubren las fórmulas de dinero (base gravable, IVA, retención, total), la
-numeración automática AAAA-NNN y el estado visible de una cotización
-(Vencida nunca pisa un resultado final como Aceptada o Rechazada) — los
+numeración automática AAAA-NNN, el estado visible de una cotización
+(Vencida nunca pisa un resultado final como Aceptada o Rechazada) y la
+sanitización del nombre de archivo al exportar (una barra "/" en el nombre
+de un cliente no debe crear una carpeta inesperada dentro del .zip) — los
 puntos del producto donde un error es invisible en pantalla y caro. El resto
 de la funcionalidad se verifica a mano siguiendo
-[specs/001-cotizaciones-pdf-colombia/quickstart.md](specs/001-cotizaciones-pdf-colombia/quickstart.md)
-y [specs/002-index-rediseno-visual/quickstart.md](specs/002-index-rediseno-visual/quickstart.md).
+[specs/001-cotizaciones-pdf-colombia/quickstart.md](specs/001-cotizaciones-pdf-colombia/quickstart.md),
+[specs/002-index-rediseno-visual/quickstart.md](specs/002-index-rediseno-visual/quickstart.md) y
+[specs/003-exportar-cotizaciones-zip/quickstart.md](specs/003-exportar-cotizaciones-zip/quickstart.md).
 
 ## Publicar
 
@@ -72,9 +82,11 @@ js/
 ├── calculos.js       # Base gravable, IVA, retención, total (puro)
 ├── numeracion.js      # Consecutivo AAAA-NNN (puro)
 ├── estado.js          # Estado visible, conteo y filtro por estado (puro)
-├── pdf.js            # Generación del PDF (jsPDF + AutoTable)
+├── nombreArchivo.js    # Nombre de archivo seguro para el .zip (puro)
+├── pdf.js            # Construcción y descarga del PDF (jsPDF + AutoTable)
+├── exportar.js         # Exportar todas las cotizaciones en un .zip (JSZip)
 └── vistas/            # Inicio, perfil, catálogo de servicios, catálogo de clientes, cotización
-tests/                # Pruebas de calculos.js, numeracion.js y estado.js (node --test)
+tests/                # Pruebas de calculos.js, numeracion.js, estado.js y nombreArchivo.js (node --test)
 ```
 
 ## Datos

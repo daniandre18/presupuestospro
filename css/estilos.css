@@ -392,6 +392,12 @@ input[type="checkbox"] { width: auto; min-height: auto; margin-right: var(--espa
   background: var(--color-estado-vencida-fondo);
 }
 
+/* ---------- Exportar todo (.zip) ---------- */
+
+#btn-exportar-todo { width: 100%; margin-top: var(--espacio-sm); }
+
+#exportando-aviso { margin-top: var(--espacio-sm); font-weight: 600; }
+
 /* ---------- Indicador de filtro activo en el listado de Cotizaciones ---------- */
 
 .filtro-activo {
@@ -435,6 +441,7 @@ input[type="checkbox"] { width: auto; min-height: auto; margin-right: var(--espa
   .menu__boton { flex: 0 0 auto; }
   .contenido { padding: 2rem; }
   .boton--principal { width: auto; }
+  #btn-exportar-todo { width: auto; margin-top: 0; margin-left: var(--espacio-sm); }
   .fila-catalogo { display: flex; align-items: flex-end; gap: 0.75rem; }
   .fila-catalogo label { flex: 0 0 auto; margin: 0 0 0.5rem; }
   .fila-catalogo select { flex: 1 1 auto; }
