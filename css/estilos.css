@@ -1,0 +1,454 @@
+/* PresupuestosPro — hoja de estilos única, mobile-first (SC-006).
+   Base: una sola columna, campos y botones cómodos de tocar, tipografía legible.
+   Al final, una media query amplía el layout en pantallas grandes. */
+
+:root {
+  /* Paleta — un solo lugar; cambiar un valor aquí se refleja en toda la app (FR-016, SC-011) */
+  --color-texto: #1c1c1c;
+  --color-apagado: #5c5c5c;
+  --color-borde: #d6d6d6;
+  --color-fondo: #ffffff;
+  --color-fondo-suave: #f5f5f5;
+  --color-principal: #0b5c8a;
+  --color-principal-fondo-suave: #eaf3f8;
+  --color-sobre-principal: #ffffff;
+  --color-error: #a3231f;
+  --color-error-fondo: #fdeceb;
+
+  /* Distintivos de estado de cotización — texto+fondo con contraste ≥4,5:1 (FR-020, FR-021) */
+  --color-estado-borrador-texto: #2b2b2b;
+  --color-estado-borrador-fondo: #e3e3e3;
+  --color-estado-enviada-texto: #0a4a73;
+  --color-estado-enviada-fondo: #cfe3f3;
+  --color-estado-aceptada-texto: #1c5c2e;
+  --color-estado-aceptada-fondo: #d7ecd9;
+  --color-estado-rechazada-texto: #a3231f;
+  --color-estado-rechazada-fondo: #fdeceb;
+  --color-estado-vencida-texto: #7a4a03;
+  --color-estado-vencida-fondo: #fbe8c8;
+
+  /* Escala tipográfica — límitada a 4 tamaños (FR-015, FR-018) */
+  --texto-sm: 0.875rem;
+  --texto-base: 1rem;
+  --texto-md: 1.125rem;
+  --texto-lg: 1.4rem;
+
+  /* Escala de espaciado (FR-017) */
+  --espacio-xs: 0.25rem;
+  --espacio-sm: 0.5rem;
+  --espacio-md: 1rem;
+  --espacio-lg: 1.5rem;
+  --espacio: var(--espacio-md); /* alias de compatibilidad, spec 001 */
+
+  --radio: 6px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1, h2 { line-height: 1.25; }
+h2 { font-size: var(--texto-lg); margin-top: 0; }
+
+/* ---------- Cabecera y menú ---------- */
+
+.cabecera {
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  padding: var(--espacio);
+}
+
+.cabecera__titulo { margin: 0 0 var(--espacio-sm); font-size: var(--texto-lg); }
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-sm);
+}
+
+.menu__boton {
+  /* Base de 30%: con 5 botones (Inicio + las 4 secciones), ~3 caben por fila en
+     una pantalla de 360 px y el resto se acomoda en la fila siguiente, sin
+     desplazamiento horizontal (FR-022, SC-007). */
+  flex: 1 1 30%;
+  min-height: 44px;
+  padding: var(--espacio-sm) var(--espacio-md);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--color-sobre-principal);
+  font-size: var(--texto-base);
+  cursor: pointer;
+}
+
+.menu__boton[aria-current="page"] {
+  background: var(--color-sobre-principal);
+  color: var(--color-principal);
+  font-weight: 600;
+}
+
+/* ---------- Contenido y avisos ---------- */
+
+.contenido { padding: var(--espacio); max-width: 60rem; margin: 0 auto; }
+
+.aviso {
+  margin: var(--espacio-md);
+  padding: var(--espacio-md);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radio);
+  background: var(--color-error-fondo);
+  color: var(--color-error);
+}
+
+.aviso--ok {
+  border-color: var(--color-principal);
+  background: var(--color-principal-fondo-suave);
+  color: var(--color-principal);
+}
+
+.texto-apagado { color: var(--color-apagado); }
+
+.oculto-visual {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Formularios ---------- */
+
+.bloque {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: var(--espacio);
+  margin: 0 0 var(--espacio);
+}
+
+legend { font-weight: 600; padding: 0 0.35rem; }
+
+label {
+  display: block;
+  margin: var(--espacio-sm) 0 var(--espacio-xs);
+  font-weight: 600;
+  font-size: var(--texto-sm);
+}
+
+input, select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--espacio-sm);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  font-size: var(--texto-base);
+  font-family: inherit;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+input[type="checkbox"] { width: auto; min-height: auto; margin-right: var(--espacio-sm); }
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  margin-top: var(--espacio-sm);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-sm);
+  margin-top: var(--espacio-md);
+}
+
+/* ---------- Botones ---------- */
+
+.boton {
+  min-height: 44px;
+  padding: var(--espacio-sm) var(--espacio-md);
+  border: 1px solid var(--color-principal);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+  color: var(--color-principal);
+  font-size: var(--texto-base);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.boton--principal {
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  width: 100%;
+  font-weight: 600;
+}
+
+.boton--enlace {
+  border-color: transparent;
+  background: transparent;
+  padding-left: 0;
+  text-decoration: underline;
+}
+
+.boton--atajo { padding: var(--espacio-xs) var(--espacio-sm); min-height: 40px; }
+
+.boton--peligro { border-color: var(--color-error); color: var(--color-error); }
+
+.atajos { display: flex; flex-wrap: wrap; gap: var(--espacio-sm); margin-top: var(--espacio-sm); }
+
+/* ---------- Listas (cotizaciones, clientes, servicios) ---------- */
+
+.lista { list-style: none; margin: var(--espacio) 0; padding: 0; }
+
+.lista__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-sm);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--espacio-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  margin-bottom: var(--espacio-sm);
+  background: var(--color-fondo-suave);
+}
+
+.lista__datos { flex: 1 1 12rem; min-width: 0; }
+.lista__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-sm);
+}
+.lista__titulo { font-weight: 600; overflow-wrap: anywhere; }
+.lista__detalle { color: var(--color-apagado); font-size: var(--texto-sm); }
+
+/* ---------- Cotización: líneas y totales ---------- */
+
+.titulo-documento { margin-bottom: 0.25rem; }
+
+.cot-estado {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-sm);
+  margin-bottom: var(--espacio-md);
+}
+.cot-estado label { margin: 0; }
+.cot-estado select { width: auto; min-width: 10rem; }
+
+.fila-catalogo { margin-bottom: var(--espacio); }
+.fila-catalogo .boton { margin-top: 0.5rem; width: 100%; }
+
+/* La tabla se desplaza dentro de su propio contenedor: la página nunca
+   se desplaza en horizontal en el celular (SC-006, T025). */
+.tabla-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+.tabla-lineas {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabla-lineas th, .tabla-lineas td {
+  border-bottom: 1px solid var(--color-borde);
+  padding: 0.5rem 0.4rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabla-lineas th:nth-child(2), .tabla-lineas td:nth-child(2),
+.tabla-lineas th:nth-child(3), .tabla-lineas td:nth-child(3),
+.tabla-lineas th:nth-child(4), .tabla-lineas td:nth-child(4) { text-align: right; }
+
+.tabla-lineas input { min-height: 40px; }
+.tabla-lineas td:nth-child(1) input { min-width: 10rem; }
+.tabla-lineas td:nth-child(2) input { width: 5.5rem; }
+.tabla-lineas td:nth-child(3) input { width: 8rem; }
+.celda-importe { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.linea-nueva { margin-top: var(--espacio); }
+.linea-nueva .campo label { margin-top: 0.75rem; }
+.linea-nueva .boton { margin-top: var(--espacio); width: 100%; }
+
+.totales {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: var(--espacio);
+  margin-bottom: var(--espacio);
+  background: var(--color-fondo-suave);
+}
+
+.totales__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio);
+  margin: 0.35rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.totales__fila--total {
+  /* Reforzado (T020, FR-019): el tamaño más grande de la escala y el color de
+     acento distinguen el Total a pagar sin depender de un truco visual raro. */
+  border-top: 2px solid var(--color-principal);
+  margin-top: var(--espacio-sm);
+  padding-top: var(--espacio-sm);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  color: var(--color-principal);
+}
+
+/* ---------- Inicio: accesos y resumen de actividad ---------- */
+
+.subtitulo { font-size: var(--texto-md); margin: var(--espacio-lg) 0 var(--espacio-sm); }
+
+.inicio-accesos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-sm);
+  margin-bottom: var(--espacio-lg);
+}
+
+.inicio-accesos__boton {
+  width: 100%;
+  min-height: 56px;
+  font-weight: 600;
+}
+
+.inicio-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+}
+
+.inicio-resumen__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--espacio-sm) var(--espacio-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+  font-family: inherit;
+  font-size: var(--texto-base);
+  color: var(--color-texto);
+  cursor: pointer;
+  text-align: left;
+}
+
+.inicio-resumen__cifra {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.inicio-resumen__total {
+  margin: var(--espacio-sm) 0 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* ---------- Distintivo de estado (badge) — FR-020, FR-021 ----------
+   Texto + color propios por estado; nunca solo un color, para distinguirse
+   también en blanco y negro o sin percepción de color. */
+
+.badge-estado {
+  display: inline-block;
+  padding: var(--espacio-xs) var(--espacio-sm);
+  border-radius: var(--radio);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.badge-estado--borrador {
+  color: var(--color-estado-borrador-texto);
+  background: var(--color-estado-borrador-fondo);
+}
+.badge-estado--enviada {
+  color: var(--color-estado-enviada-texto);
+  background: var(--color-estado-enviada-fondo);
+}
+.badge-estado--aceptada {
+  color: var(--color-estado-aceptada-texto);
+  background: var(--color-estado-aceptada-fondo);
+}
+.badge-estado--rechazada {
+  color: var(--color-estado-rechazada-texto);
+  background: var(--color-estado-rechazada-fondo);
+}
+.badge-estado--vencida {
+  color: var(--color-estado-vencida-texto);
+  background: var(--color-estado-vencida-fondo);
+}
+
+/* ---------- Indicador de filtro activo en el listado de Cotizaciones ---------- */
+
+.filtro-activo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-sm);
+  margin: var(--espacio-sm) 0;
+  padding: var(--espacio-sm) var(--espacio-md);
+  background: var(--color-fondo-suave);
+  border-radius: var(--radio);
+  font-weight: 600;
+}
+
+/* ---------- Perfil: vista previa del logo ---------- */
+
+.logo-previa { margin-top: 0.75rem; }
+
+.logo-previa img {
+  display: block;
+  max-width: 180px;
+  max-height: 120px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 0.35rem;
+  background: var(--color-fondo);
+}
+
+/* ---------- Pantallas grandes ---------- */
+
+@media (min-width: 48rem) {
+  .cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio);
+    padding: var(--espacio) 2rem;
+  }
+
+  .cabecera__titulo { margin: 0; }
+  .menu__boton { flex: 0 0 auto; }
+  .contenido { padding: 2rem; }
+  .boton--principal { width: auto; }
+  .fila-catalogo { display: flex; align-items: flex-end; gap: 0.75rem; }
+  .fila-catalogo label { flex: 0 0 auto; margin: 0 0 0.5rem; }
+  .fila-catalogo select { flex: 1 1 auto; }
+  .fila-catalogo .boton, .linea-nueva .boton { width: auto; margin-top: 0; }
+
+  .linea-nueva {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 0.75rem;
+    align-items: end;
+  }
+
+  .linea-nueva .campo label { margin-top: 0; }
+
+  .tabla-lineas { min-width: 0; }
+  .totales { max-width: 26rem; margin-left: auto; }
+}

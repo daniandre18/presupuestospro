@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PresupuestosPro</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- Generación del PDF: jsPDF + AutoTable por CDN (research.md, decisión 3) -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js" defer></script>
+</head>
+<body>
+
+  <header class="cabecera">
+    <h1 class="cabecera__titulo">PresupuestosPro</h1>
+    <nav class="menu" aria-label="Secciones">
+      <button type="button" class="menu__boton" data-vista="inicio">Inicio</button>
+      <button type="button" class="menu__boton" data-vista="cotizacion">Cotizaciones</button>
+      <button type="button" class="menu__boton" data-vista="clientes">Clientes</button>
+      <button type="button" class="menu__boton" data-vista="servicios">Catálogo</button>
+      <button type="button" class="menu__boton" data-vista="perfil">Perfil</button>
+    </nav>
+  </header>
+
+  <!-- Avisos al independiente (validaciones y guardado fallido, FR-013) -->
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <main class="contenido">
+
+    <!-- ============ Vista: Inicio ============ -->
+    <section id="vista-inicio" class="vista" aria-labelledby="titulo-inicio">
+      <h2 id="titulo-inicio">Inicio</h2>
+
+      <div id="inicio-accesos" class="inicio-accesos"></div>
+
+      <h3 class="subtitulo">Resumen de actividad</h3>
+      <div id="inicio-resumen" class="inicio-resumen"></div>
+      <p id="inicio-resumen-vacio" class="texto-apagado" hidden>
+        Todavía no has creado ninguna cotización. Crea la primera desde "Cotizaciones".
+      </p>
+    </section>
+
+    <!-- ============ Vista: Cotizaciones ============ -->
+    <section id="vista-cotizacion" class="vista" aria-labelledby="titulo-cotizaciones" hidden>
+
+      <div id="cot-listado">
+        <h2 id="titulo-cotizaciones">Cotizaciones</h2>
+        <button type="button" id="btn-nueva-cotizacion" class="boton boton--principal">
+          Nueva cotización
+        </button>
+        <p id="cot-filtro-activo" class="filtro-activo" hidden>
+          <span id="cot-filtro-activo-texto"></span>
+          <button type="button" id="btn-limpiar-filtro" class="boton boton--enlace">Ver todas</button>
+        </p>
+        <ul id="lista-cotizaciones" class="lista"></ul>
+        <p id="cot-listado-vacio" class="texto-apagado" hidden>
+          Todavía no has creado ninguna cotización.
+        </p>
+      </div>
+
+      <div id="cot-editor" hidden>
+        <button type="button" id="btn-volver-listado" class="boton boton--enlace">
+          ← Volver a Cotizaciones
+        </button>
+
+        <h2 id="cot-numero" class="titulo-documento"></h2>
+        <p class="texto-apagado">
+          Emitida el <span id="cot-fecha-emision"></span> ·
+          Válida hasta el <span id="cot-fecha-validez"></span>
+        </p>
+
+        <div class="cot-estado">
+          <label for="cot-estado">Estado</label>
+          <select id="cot-estado">
+            <option value="Borrador">Borrador</option>
+            <option value="Enviada">Enviada</option>
+            <option value="Aceptada">Aceptada</option>
+            <option value="Rechazada">Rechazada</option>
+          </select>
+          <span id="cot-estado-badge" class="badge-estado"></span>
+        </div>
+
+        <fieldset class="bloque">
+          <legend>Cliente</legend>
+          <label for="cot-cliente-catalogo">Elegir del catálogo de clientes</label>
+          <select id="cot-cliente-catalogo">
+            <option value="">— Escribir a mano —</option>
+          </select>
+
+          <label for="cot-cliente-nombre">Nombre o razón social</label>
+          <input type="text" id="cot-cliente-nombre" autocomplete="off">
+
+          <label for="cot-cliente-personeria">Tipo de personería</label>
+          <select id="cot-cliente-personeria">
+            <option value="Persona Jurídica">Persona Jurídica</option>
+            <option value="Persona Natural">Persona Natural</option>
+          </select>
+
+          <label for="cot-cliente-telefono">Teléfono (opcional)</label>
+          <input type="tel" id="cot-cliente-telefono" autocomplete="off">
+
+          <label for="cot-cliente-correo">Correo electrónico (opcional)</label>
+          <input type="email" id="cot-cliente-correo" autocomplete="off">
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Líneas de la cotización</legend>
+
+          <div class="fila-catalogo">
+            <label for="cot-servicio-catalogo">Añadir desde el catálogo</label>
+            <select id="cot-servicio-catalogo">
+              <option value="">— Elegir un servicio —</option>
+            </select>
+            <button type="button" id="btn-agregar-servicio" class="boton">Añadir servicio</button>
+          </div>
+
+          <div class="tabla-scroll">
+            <table class="tabla-lineas">
+              <thead>
+                <tr>
+                  <th scope="col">Descripción</th>
+                  <th scope="col">Cantidad</th>
+                  <th scope="col">Precio unitario</th>
+                  <th scope="col">Importe</th>
+                  <th scope="col"><span class="oculto-visual">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="cot-lineas"></tbody>
+            </table>
+          </div>
+          <p id="cot-lineas-vacio" class="texto-apagado">
+            Añade al menos una línea para poder descargar el PDF.
+          </p>
+
+          <div class="linea-nueva">
+            <div class="campo">
+              <label for="linea-descripcion">Descripción</label>
+              <input type="text" id="linea-descripcion" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="linea-cantidad">Cantidad</label>
+              <input type="number" id="linea-cantidad" value="1" min="0.01" step="0.01" inputmode="decimal">
+            </div>
+            <div class="campo">
+              <label for="linea-precio">Precio unitario (COP)</label>
+              <input type="number" id="linea-precio" min="1" step="1" inputmode="numeric">
+            </div>
+            <button type="button" id="btn-agregar-linea" class="boton">Añadir línea</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Retención en la fuente</legend>
+          <label class="interruptor">
+            <input type="checkbox" id="cot-retencion-activada">
+            Aplicar retención en la fuente
+          </label>
+          <p id="cot-retencion-nota" class="texto-apagado" hidden>
+            La retención no aplica a clientes Persona Natural.
+          </p>
+
+          <label for="cot-retencion-tarifa">Tarifa (%)</label>
+          <input type="number" id="cot-retencion-tarifa" min="0.01" max="100" step="0.01" inputmode="decimal" value="10">
+          <div class="atajos" id="cot-retencion-atajos">
+            <button type="button" class="boton boton--atajo" data-tarifa="10">10 %</button>
+            <button type="button" class="boton boton--atajo" data-tarifa="11">11 %</button>
+            <button type="button" class="boton boton--atajo" data-tarifa="4">4 %</button>
+            <button type="button" class="boton boton--atajo" data-tarifa="6">6 %</button>
+          </div>
+        </fieldset>
+
+        <div class="totales" aria-live="polite">
+          <p class="totales__fila"><span>Base gravable</span> <span id="cot-base"></span></p>
+          <p class="totales__fila"><span>IVA (19 %)</span> <span id="cot-iva"></span></p>
+          <p class="totales__fila" id="cot-fila-retencion"><span id="cot-retencion-etiqueta">Retención en la fuente</span> <span id="cot-retencion"></span></p>
+          <p class="totales__fila totales__fila--total"><span>Total a pagar</span> <span id="cot-total"></span></p>
+        </div>
+
+        <button type="button" id="btn-descargar-pdf" class="boton boton--principal">
+          Descargar PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ Vista: Clientes ============ -->
+    <section id="vista-clientes" class="vista" aria-labelledby="titulo-clientes" hidden>
+      <h2 id="titulo-clientes">Clientes</h2>
+
+      <form id="form-cliente" class="bloque">
+        <input type="hidden" id="cliente-id">
+        <label for="cliente-nombre">Nombre o razón social</label>
+        <input type="text" id="cliente-nombre" autocomplete="off" required>
+
+        <label for="cliente-personeria">Tipo de personería</label>
+        <select id="cliente-personeria">
+          <option value="Persona Jurídica">Persona Jurídica</option>
+          <option value="Persona Natural">Persona Natural</option>
+        </select>
+
+        <label for="cliente-telefono">Teléfono (opcional)</label>
+        <input type="tel" id="cliente-telefono" autocomplete="off">
+
+        <label for="cliente-correo">Correo electrónico (opcional)</label>
+        <input type="email" id="cliente-correo" autocomplete="off">
+
+        <div class="acciones">
+          <button type="submit" class="boton boton--principal">Guardar cliente</button>
+          <button type="button" id="btn-cancelar-cliente" class="boton boton--enlace" hidden>Cancelar</button>
+        </div>
+      </form>
+
+      <ul id="lista-clientes" class="lista"></ul>
+      <p id="clientes-vacio" class="texto-apagado" hidden>Todavía no has guardado ningún cliente.</p>
+    </section>
+
+    <!-- ============ Vista: Catálogo de servicios ============ -->
+    <section id="vista-servicios" class="vista" aria-labelledby="titulo-servicios" hidden>
+      <h2 id="titulo-servicios">Catálogo de servicios</h2>
+
+      <form id="form-servicio" class="bloque">
+        <input type="hidden" id="servicio-id">
+        <label for="servicio-nombre">Nombre del servicio</label>
+        <input type="text" id="servicio-nombre" autocomplete="off" required>
+
+        <label for="servicio-precio">Precio por defecto (COP)</label>
+        <input type="number" id="servicio-precio" min="1" step="1" inputmode="numeric" required>
+
+        <div class="acciones">
+          <button type="submit" class="boton boton--principal">Guardar servicio</button>
+          <button type="button" id="btn-cancelar-servicio" class="boton boton--enlace" hidden>Cancelar</button>
+        </div>
+      </form>
+
+      <ul id="lista-servicios" class="lista"></ul>
+      <p id="servicios-vacio" class="texto-apagado" hidden>Todavía no has guardado ningún servicio.</p>
+    </section>
+
+    <!-- ============ Vista: Perfil ============ -->
+    <section id="vista-perfil" class="vista" aria-labelledby="titulo-perfil" hidden>
+      <h2 id="titulo-perfil">Mi perfil</h2>
+
+      <form id="form-perfil" class="bloque">
+        <label for="perfil-nombre">Nombre o razón social</label>
+        <input type="text" id="perfil-nombre" autocomplete="organization" required>
+
+        <label for="perfil-tipo-documento">Tipo de documento</label>
+        <select id="perfil-tipo-documento">
+          <option value="NIT">NIT</option>
+          <option value="CC">Cédula de Ciudadanía (CC)</option>
+          <option value="CE">Cédula de Extranjería (CE)</option>
+        </select>
+
+        <label for="perfil-numero-documento">Número de documento</label>
+        <input type="text" id="perfil-numero-documento" autocomplete="off" required>
+
+        <label for="perfil-telefono">Teléfono (opcional)</label>
+        <input type="tel" id="perfil-telefono" autocomplete="tel">
+
+        <label for="perfil-correo">Correo electrónico (opcional)</label>
+        <input type="email" id="perfil-correo" autocomplete="email">
+
+        <label for="perfil-logo">Logo (PNG o JPG, máximo 2 MB)</label>
+        <input type="file" id="perfil-logo" accept="image/png,image/jpeg">
+        <div class="logo-previa">
+          <img id="perfil-logo-previa" alt="Vista previa del logo" hidden>
+          <button type="button" id="btn-quitar-logo" class="boton boton--enlace" hidden>Quitar logo</button>
+        </div>
+
+        <div class="acciones">
+          <button type="submit" class="boton boton--principal">Guardar perfil</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

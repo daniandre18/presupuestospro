@@ -1,0 +1,13 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Node (este proyecto no tiene dependencias de producción; jsPDF entra por CDN)
+node_modules/
+*.log
+.env*
